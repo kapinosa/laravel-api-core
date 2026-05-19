@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # PHP / Laravel App Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: laravel-api-core-app
+    restart: unless-stopped
+    tty: true
+    environment:
+      SERVICE_NAME: app
+    volumes:
+      - .:/var/www
+    networks:
+      - crm-network
+
+  # Nginx Web Server Service
+  webserver:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www
+    networks:
+      - crm-network
+
+  # Database Service
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crm_production
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret_password
+    ports:
+      - "5432:5432"
+    networks:
+      - crm-network
+
+  # Caching Service
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - crm-network
+
+networks:
+  crm-network:
+    driver: bridge
